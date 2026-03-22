@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1624">
+<title>Congo Bet — Ronde Terrain</title>
+<style>
+:root {
+  --bg:#0f1624; --bg2:#1a2235; --bg3:#232f47;
+  --accent:#e8a020; --green:#22c55e; --red:#ef4444;
+  --orange:#f97316; --blue:#3b82f6; --purple:#a855f7;
+  --text:#f0f4ff; --text2:#8896b0; --text3:#5a6a84;
+  --border:#2a3a54; --card:#1e2d47;
+  --radius:14px; --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);transform:translateX(100%);transition:transform 0.3s cubic-bezier(.4,0,.2,1);z-index:10;}
+.screen.active{transform:translateX(0);}
+.screen.prev{transform:translateX(-30%);}
+
+.topbar{background:var(--bg2);padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.back-btn{width:36px;height:36px;background:var(--bg3);border:none;border-radius:50%;color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.topbar-title{font-size:16px;font-weight:600;flex:1;}
+.topbar-sub{font-size:11px;color:var(--text2);}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:100px;}
+
+/* HOME */
+.home-hero{background:linear-gradient(135deg,#1a2a4a 0%,#0f1624 100%);border-radius:var(--radius);padding:24px 20px;margin-bottom:20px;border:1px solid var(--border);position:relative;overflow:hidden;}
+.home-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:var(--accent);opacity:.07;border-radius:50%;}
+.home-hero-logo{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.home-hero-title{font-size:22px;font-weight:700;margin-bottom:4px;}
+.home-hero-sub{font-size:13px;color:var(--text2);}
+.date-badge{display:inline-block;margin-top:14px;background:var(--accent);color:#000;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;}
+
+.day-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none;}
+.day-row::-webkit-scrollbar{display:none;}
+.day-chip{flex-shrink:0;padding:8px 18px;border-radius:20px;border:1.5px solid var(--border);font-size:13px;font-weight:600;background:var(--bg2);color:var(--text2);cursor:pointer;}
+.day-chip.active{background:var(--accent);border-color:var(--accent);color:#000;}
+
+.section-label{font-size:11px;color:var(--text3);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+
+.progress-wrap{margin-bottom:20px;}
+.progress-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:6px;}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--card);border-radius:var(--radius-sm);border:1px solid var(--border);padding:12px 10px;text-align:center;}
+.stat-num{font-size:24px;font-weight:700;color:var(--accent);}
+.stat-label{font-size:11px;color:var(--text2);margin-top:2px;}
+
+.visit-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.visit-item{background:var(--card);border-radius:var(--radius);border:1.5px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s;}
+.visit-item:active{transform:scale(.98);}
+.visit-item.done{border-color:var(--green);}
+.visit-num{width:40px;height:40px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--text2);flex-shrink:0;}
+.visit-item.done .visit-num{background:rgba(34,197,94,.15);color:var(--green);}
+.visit-info{flex:1;}
+.visit-name{font-size:15px;font-weight:600;}
+.visit-meta{font-size:12px;color:var(--text2);margin-top:2px;}
+.visit-arrow{color:var(--text3);font-size:18px;}
+.visit-item.done .visit-arrow{color:var(--green);}
+
+/* FORM */
+.form-section{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:16px;margin-bottom:14px;}
+.form-section-title{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.field{margin-bottom:12px;}
+.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500;}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:15px;padding:11px 14px;font-family:inherit;-webkit-appearance:none;appearance:none;}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%238896b0' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;}
+.field textarea{min-height:90px;resize:none;line-height:1.5;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+/* RADIO CHIPS */
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:13px;font-weight:600;background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .15s;user-select:none;}
+.chip.sel-amber{background:rgba(232,160,32,.15);border-color:var(--accent);color:var(--accent);}
+.chip.sel-green{background:rgba(34,197,94,.15);border-color:var(--green);color:var(--green);}
+.chip.sel-orange{background:rgba(249,115,22,.15);border-color:var(--orange);color:var(--orange);}
+.chip.sel-red{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);}
+.chip.sel-blue{background:rgba(59,130,246,.15);border-color:var(--blue);color:var(--blue);}
+
+/* TOGGLE */
+.toggle-grid{display:flex;flex-direction:column;gap:8px;}
+.toggle-item{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:var(--radius-sm);padding:13px 14px;cursor:pointer;border:1.5px solid transparent;user-select:none;}
+.toggle-item.on{background:rgba(232,160,32,.1);border-color:rgba(232,160,32,.4);}
+.toggle-label{font-size:14px;font-weight:500;}
+.toggle-item.on .toggle-label{color:var(--accent);}
+.toggle-switch{width:44px;height:24px;background:var(--bg);border-radius:12px;border:1.5px solid var(--border);position:relative;transition:all .2s;flex-shrink:0;}
+.toggle-switch::after{content:'';position:absolute;width:16px;height:16px;background:var(--text3);border-radius:50%;top:2px;left:2px;transition:all .2s;}
+.toggle-item.on .toggle-switch{background:var(--accent);border-color:var(--accent);}
+.toggle-item.on .toggle-switch::after{left:22px;background:#fff;}
+
+/* TERMINAL CARD */
+.terminal-card{background:var(--bg3);border-radius:var(--radius-sm);border:1.5px solid var(--border);padding:12px;margin-bottom:10px;}
+.terminal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.terminal-title{font-size:13px;font-weight:700;color:var(--text);}
+.terminal-body{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.terminal-item{background:var(--bg2);border-radius:6px;padding:8px 10px;}
+.terminal-item-label{font-size:11px;color:var(--text3);margin-bottom:4px;}
+
+/* PERSONNEL */
+.personnel-item{background:var(--bg3);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--border);}
+.personnel-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.personnel-role{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;background:rgba(232,160,32,.12);padding:3px 8px;border-radius:20px;white-space:nowrap;}
+.personnel-name-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;padding:7px 10px;font-family:inherit;}
+.personnel-name-input:focus{outline:none;border-color:var(--accent);}
+.status-row{display:flex;gap:6px;flex-wrap:wrap;}
+.status-chip{padding:6px 11px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid var(--border);background:var(--bg2);color:var(--text2);cursor:pointer;}
+.status-chip.present{background:rgba(34,197,94,.15);border-color:var(--green);color:var(--green);}
+.status-chip.retard{background:rgba(249,115,22,.15);border-color:var(--orange);color:var(--orange);}
+.status-chip.absent{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);}
+.status-chip.repos{background:rgba(59,130,246,.15);border-color:var(--blue);color:var(--blue);}
+.status-chip.pause{background:rgba(168,85,247,.15);border-color:var(--purple);color:var(--purple);}
+.status-chip.permissionnaire{background:rgba(34,197,94,.1);border-color:#16a34a;color:#4ade80;}
+
+/* SLIDER */
+.slider-wrap{margin-bottom:12px;}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.slider-label{font-size:13px;color:var(--text2);}
+.slider-val{font-size:18px;font-weight:700;color:var(--accent);min-width:50px;text-align:right;}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--bg);border-radius:3px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:var(--accent);border-radius:50%;cursor:pointer;}
+
+/* NUMBER INPUT ROW */
+.num-row{display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;}
+.num-row label{font-size:13px;color:var(--text2);flex:1;}
+.num-input{width:60px;background:var(--bg2);border:1.5px solid var(--border);border-radius:6px;color:var(--text);font-size:15px;font-weight:700;padding:6px 8px;text-align:center;font-family:inherit;}
+.num-input:focus{outline:none;border-color:var(--accent);}
+.num-suffix{font-size:13px;color:var(--text3);}
+
+/* BOTTOM */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;padding:12px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:100;}
+.btn-main{width:100%;background:var(--accent);color:#000;border:none;border-radius:var(--radius);padding:16px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;}
+.btn-main:active{transform:scale(.98);opacity:.9;}
+.btn-main.secondary{background:var(--bg3);color:var(--text);border:1.5px solid var(--border);}
+.export-row{display:flex;gap:10px;margin-bottom:12px;}
+.export-row .btn-main{flex:1;font-size:14px;padding:14px;}
+
+/* RAPPORT */
+.rapport-text{background:var(--bg3);border-radius:var(--radius-sm);padding:14px;font-family:monospace;font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap;border:1px solid var(--border);margin-bottom:14px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#000;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:700;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+.sub-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== HOME ===== -->
+<div class="screen active" id="screen-home">
+  <div class="scroll">
+    <div class="home-hero">
+      <div class="home-hero-logo">Congo Bet</div>
+      <div class="home-hero-title">Ronde Terrain</div>
+      <div class="home-hero-sub">Zone Pointe-Noire 1</div>
+      <div class="date-badge" id="home-date">—</div>
+    </div>
+    <div class="section-label">Jour de ronde</div>
+    <div class="day-row">
+      <div class="day-chip active" onclick="setDay(this,'Mardi')">Mardi</div>
+      <div class="day-chip" onclick="setDay(this,'Mercredi')">Mercredi</div>
+      <div class="day-chip" onclick="setDay(this,'Jeudi')">Jeudi</div>
+      <div class="day-chip" onclick="setDay(this,'Vendredi')">Vendredi</div>
+      <div class="day-chip" onclick="setDay(this,'Samedi')">Samedi</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Progression journée</span><span id="progress-pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="stat-salles">0/3</div><div class="stat-label">Salles</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-kiosques">0/7</div><div class="stat-label">Kiosques</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-total">0/10</div><div class="stat-label">Total</div></div>
+    </div>
+    <div class="section-label">Salles commerciales</div>
+    <div class="visit-list" id="salle-list"></div>
+    <div class="section-label">Kiosques agents</div>
+    <div class="visit-list" id="kiosk-list"></div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-main" onclick="goRapport()">📋 Générer le rapport</button>
+  </div>
+</div>
+
+<!-- ===== SALLE FORM ===== -->
+<div class="screen" id="screen-salle">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack('screen-salle')">‹</button>
+    <div style="flex:1">
+      <div class="topbar-title" id="salle-screen-title">Salle —</div>
+      <div class="topbar-sub">Visite agence</div>
+    </div>
+    <div style="font-size:11px;color:var(--text2)" id="salle-screen-num">1/3</div>
+  </div>
+  <div class="scroll" id="salle-scroll">
+
+    <!-- INFOS GENERALES -->
+    <div class="form-section">
+      <div class="form-section-title">📍 Informations générales</div>
+      <div class="field">
+        <label>Agence visitée</label>
+        <select id="s-agence">
+          <option value="">Sélectionner…</option>
+          <option>7/7 de Dany</option>
+          <option>Bord-Bord</option>
+          <option>Centre-Ville</option>
+          <option>Elaïs</option>
+          <option>Fond Tié-Tié</option>
+          <option>Foucks</option>
+          <option>Foyer Tié-Tié</option>
+          <option>JBZ</option>
+          <option>Kisito</option>
+          <option>KM4</option>
+          <option>Koufoli</option>
+          <option>Loandjili</option>
+          <option>Makayabou</option>
+          <option>Matendé</option>
+          <option>Mawata</option>
+          <option>Mbota Carlos</option>
+          <option>Mbota Station</option>
+          <option>Mpaka 5 Chemins</option>
+          <option>Mpaka Amour du Pays</option>
+          <option>Mpita</option>
+          <option>Ngoyo PSP</option>
+          <option>Ngoyo Puma</option>
+          <option>Nkouikou</option>
+          <option>Och</option>
+          <option>Patra</option>
+          <option>Révolution</option>
+          <option>Rex</option>
+          <option>Savon</option>
+          <option>Siafoumou</option>
+          <option>Sympathique</option>
+          <option>Tchimbamba</option>
+          <option>Tchystère</option>
+          <option>Vindoulou</option>
+          <option>Voungou</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Chef de salle / Adjoint</label>
+        <input type="text" id="s-chef" placeholder="Nom complet">
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Date</label><input type="date" id="s-date"></div>
+        <div class="field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Heure arrivée</label><input type="time" id="s-arrivee"></div>
+        <div class="field"><label>Heure départ</label><input type="time" id="s-depart"></div>
+      </div>
+    </div>
+
+    <!-- ETAT AGENCE -->
+    <div class="form-section">
+      <div class="form-section-title">🏢 État de l'agence</div>
+
+      <div class="sub-label">Salle</div>
+      <div class="chip-row" id="salle-etat-chips">
+        <div class="chip" onclick="selChip(this,'salle-etat','Propre','green')">Propre</div>
+        <div class="chip" onclick="selChip(this,'salle-etat','Peu propre','orange')">Peu propre</div>
+        <div class="chip" onclick="selChip(this,'salle-etat','Mauvais état','red')">Mauvais état</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Peinture</div>
+      <div class="chip-row" id="peinture-chips">
+        <div class="chip" onclick="selChip(this,'peinture','En état','green')">En état</div>
+        <div class="chip" onclick="selChip(this,'peinture','Peu dégradée','orange')">Peu dégradée</div>
+        <div class="chip" onclick="selChip(this,'peinture','Dégradée','red')">Dégradée</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Machines / Terminaux</div>
+      <div id="terminals-container">
+        <div class="terminal-card" id="term-0">
+          <div class="terminal-header">
+            <span class="terminal-title">Terminal 1</span>
+            <div class="chip-row">
+              <div class="chip" onclick="selTermState(0,'ON','green')">ON</div>
+              <div class="chip" onclick="selTermState(0,'OFF','red')">OFF</div>
+            </div>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-item">
+              <div class="terminal-item-label">Clavier</div>
+              <div class="chip-row"><div class="chip" onclick="selTermComp(0,'clavier','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(0,'clavier','Mauvais état','red')">✗</div></div>
+            </div>
+            <div class="terminal-item">
+              <div class="terminal-item-label">Moniteur</div>
+              <div class="chip-row"><div class="chip" onclick="selTermComp(0,'moniteur','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(0,'moniteur','Mauvais état','red')">✗</div></div>
+            </div>
+            <div class="terminal-item">
+              <div class="terminal-item-label">Souris</div>
+              <div class="chip-row"><div class="chip" onclick="selTermComp(0,'souris','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(0,'souris','Mauvais état','red')">✗</div></div>
+            </div>
+            <div class="terminal-item">
+              <div class="terminal-item-label">Unité centrale</div>
+              <div class="chip-row"><div class="chip" onclick="selTermComp(0,'uc','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(0,'uc','Mauvais état','red')">✗</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="terminal-card" id="term-1">
+          <div class="terminal-header">
+            <span class="terminal-title">Terminal 2</span>
+            <div class="chip-row">
+              <div class="chip" onclick="selTermState(1,'ON','green')">ON</div>
+              <div class="chip" onclick="selTermState(1,'OFF','red')">OFF</div>
+            </div>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-item"><div class="terminal-item-label">Clavier</div><div class="chip-row"><div class="chip" onclick="selTermComp(1,'clavier','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(1,'clavier','Mauvais état','red')">✗</div></div></div>
+            <div class="terminal-item"><div class="terminal-item-label">Moniteur</div><div class="chip-row"><div class="chip" onclick="selTermComp(1,'moniteur','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(1,'moniteur','Mauvais état','red')">✗</div></div></div>
+            <div class="terminal-item"><div class="terminal-item-label">Souris</div><div class="chip-row"><div class="chip" onclick="selTermComp(1,'souris','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(1,'souris','Mauvais état','red')">✗</div></div></div>
+            <div class="terminal-item"><div class="terminal-item-label">Unité centrale</div><div class="chip-row"><div class="chip" onclick="selTermComp(1,'uc','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(1,'uc','Mauvais état','red')">✗</div></div></div>
+          </div>
+        </div>
+        <div class="terminal-card" id="term-2">
+          <div class="terminal-header">
+            <span class="terminal-title">Terminal 3</span>
+            <div class="chip-row">
+              <div class="chip" onclick="selTermState(2,'ON','green')">ON</div>
+              <div class="chip" onclick="selTermState(2,'OFF','red')">OFF</div>
+            </div>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-item"><div class="terminal-item-label">Clavier</div><div class="chip-row"><div class="chip" onclick="selTermComp(2,'clavier','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(2,'clavier','Mauvais état','red')">✗</div></div></div>
+            <div class="terminal-item"><div class="terminal-item-label">Moniteur</div><div class="chip-row"><div class="chip" onclick="selTermComp(2,'moniteur','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(2,'moniteur','Mauvais état','red')">✗</div></div></div>
+            <div class="terminal-item"><div class="terminal-item-label">Souris</div><div class="chip-row"><div class="chip" onclick="selTermComp(2,'souris','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(2,'souris','Mauvais état','red')">✗</div></div></div>
+            <div class="terminal-item"><div class="terminal-item-label">Unité centrale</div><div class="chip-row"><div class="chip" onclick="selTermComp(2,'uc','Bon état','green')">✓</div><div class="chip" onclick="selTermComp(2,'uc','Mauvais état','red')">✗</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Connexion internet</div>
+      <div class="toggle-grid">
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-airtel"><span class="toggle-label">Airtel</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-canalbox"><span class="toggle-label">Canal Box</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-congotelecom"><span class="toggle-label">Congo Télécom</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-mtn"><span class="toggle-label">MTN</span><div class="toggle-switch"></div></div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Écrans</div>
+      <div class="num-row">
+        <label>Fonctionnels</label>
+        <input class="num-input" type="number" id="s-ecrans-ok" min="0" max="8" value="0">
+        <span class="num-suffix">/8</span>
+      </div>
+      <div class="num-row">
+        <label>Dysfonctionnels</label>
+        <input class="num-input" type="number" id="s-ecrans-ko" min="0" max="8" value="0">
+        <span class="num-suffix">/8</span>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Rouleaux — Stock Salle</div>
+      <div class="chip-row" id="rouleaux-salle-chips">
+        <div class="chip" onclick="selChip(this,'rouleaux-salle','Zéro','red')">Zéro</div>
+        <div class="chip" onclick="selChip(this,'rouleaux-salle','Bas','orange')">Bas</div>
+        <div class="chip" onclick="selChip(this,'rouleaux-salle','Moyen','amber')">Moyen</div>
+        <div class="chip" onclick="selChip(this,'rouleaux-salle','Suffisant','green')">Suffisant</div>
+      </div>
+      <div class="sub-label" style="margin-top:10px;">Rouleaux — Stock Kiosques</div>
+      <div class="chip-row" id="rouleaux-kiosk-chips">
+        <div class="chip" onclick="selChip(this,'rouleaux-kiosk','Zéro','red')">Zéro</div>
+        <div class="chip" onclick="selChip(this,'rouleaux-kiosk','Bas','orange')">Bas</div>
+        <div class="chip" onclick="selChip(this,'rouleaux-kiosk','Moyen','amber')">Moyen</div>
+        <div class="chip" onclick="selChip(this,'rouleaux-kiosk','Suffisant','green')">Suffisant</div>
+      </div>
+    </div>
+
+    <!-- PERSONNEL -->
+    <div class="form-section">
+      <div class="form-section-title">👥 Personnel</div>
+      <div id="personnel-list"></div>
+    </div>
+
+    <!-- ACTIVITE -->
+    <div class="form-section">
+      <div class="form-section-title">📊 Activité commerciale</div>
+      <div class="sub-label">Flux clients</div>
+      <div class="chip-row" id="activite-chips">
+        <div class="chip" onclick="selChip(this,'activite','Bon flux','green')">Bon flux</div>
+        <div class="chip" onclick="selChip(this,'activite','Moyen','amber')">Moyen</div>
+        <div class="chip" onclick="selChip(this,'activite','Faible','red')">Faible</div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="slider-wrap">
+          <div class="slider-header"><span class="slider-label">Ventes sportives</span><span class="slider-val" id="pct-sport-val">0%</span></div>
+          <input type="range" min="0" max="100" step="1" id="s-sport" value="0" oninput="document.getElementById('pct-sport-val').textContent=this.value+'%'">
+          <div class="field" style="margin-top:8px"><label>Objectif mensuel sport</label><input type="text" id="s-obj-sport" placeholder="Ex : 500 000 FCFA"></div>
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-header"><span class="slider-label">Ventes virtuelles</span><span class="slider-val" id="pct-virt-val">0%</span></div>
+          <input type="range" min="0" max="100" step="1" id="s-virt" value="0" oninput="document.getElementById('pct-virt-val').textContent=this.value+'%'">
+          <div class="field" style="margin-top:8px"><label>Objectif mensuel virtuel</label><input type="text" id="s-obj-virt" placeholder="Ex : 300 000 FCFA"></div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Agents top</label><input type="text" id="s-agents-top" placeholder="Noms…"></div>
+        <div class="field"><label>Agents flop</label><input type="text" id="s-agents-flop" placeholder="Noms…"></div>
+      </div>
+    </div>
+
+    <!-- PROBLEMES -->
+    <div class="form-section">
+      <div class="form-section-title">⚠️ Problèmes constatés</div>
+      <div class="sub-label">Caisse agents</div>
+      <div class="num-row">
+        <label>Caisses endommagées</label>
+        <input class="num-input" type="number" id="s-caisses-ko" min="0" max="4" value="0">
+        <span class="num-suffix">/4</span>
+      </div>
+      <div class="toggle-grid" style="margin-top:4px">
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-caisse-ras"><span class="toggle-label">Caisse — R.A.S</span><div class="toggle-switch"></div></div>
+      </div>
+      <div class="sub-label" style="margin-top:14px;">Groupe électrogène</div>
+      <div class="chip-row" id="groupe-chips">
+        <div class="chip" onclick="selChip(this,'groupe','Fonctionnel','green')">Fonctionnel</div>
+        <div class="chip" onclick="selChip(this,'groupe','Dysfonctionnel','red')">Dysfonctionnel</div>
+      </div>
+    </div>
+
+    <!-- TACHES & ACTIONS -->
+    <div class="form-section">
+      <div class="form-section-title">✅ Tâches et actions menées</div>
+      <div class="toggle-grid" id="actions-list"></div>
+    </div>
+
+    <!-- A CORRIGER -->
+    <div class="form-section">
+      <div class="form-section-title">📌 Aspects à corriger</div>
+      <div class="toggle-grid" id="acorriger-list"></div>
+    </div>
+
+    <!-- OBSERVATIONS -->
+    <div class="form-section">
+      <div class="form-section-title">📝 Observations</div>
+      <div class="field"><textarea id="s-obs" placeholder="Remarques libres…"></textarea></div>
+    </div>
+
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-main" onclick="validateSalle()">✓ Valider cette visite</button>
+  </div>
+</div>
+
+<!-- ===== KIOSK FORM ===== -->
+<div class="screen" id="screen-kiosk">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack('screen-kiosk')">‹</button>
+    <div style="flex:1">
+      <div class="topbar-title" id="kiosk-screen-title">Kiosque —</div>
+      <div class="topbar-sub">Visite kiosque</div>
+    </div>
+    <div style="font-size:11px;color:var(--text2)" id="kiosk-screen-num">1/7</div>
+  </div>
+  <div class="scroll">
+
+    <!-- INFOS KIOSK -->
+    <div class="form-section">
+      <div class="form-section-title">📍 Informations</div>
+      <div class="field"><label>ID Agent (K…)</label><input type="text" id="k-id" placeholder="K001"></div>
+      <div class="field-row">
+        <div class="field"><label>Heure arrivée</label><input type="time" id="k-arrivee"></div>
+        <div class="field"><label>Heure départ</label><input type="time" id="k-depart"></div>
+      </div>
+    </div>
+
+    <!-- ETAT KIOSK -->
+    <div class="form-section">
+      <div class="form-section-title">📱 État du kiosque &amp; situation</div>
+
+      <div class="sub-label">Présence &amp; Situation</div>
+      <div class="toggle-grid">
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-presence"><span class="toggle-label">Présence agent</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-mouvement"><span class="toggle-label">Agent en mouvement</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-pdv-ferme"><span class="toggle-label">PDV fermé</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-caisse"><span class="toggle-label">Contrôle caisse agent</span><div class="toggle-switch"></div></div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">PDV</div>
+      <div class="chip-row" id="k-pdv-chips">
+        <div class="chip" onclick="selChip(this,'k-pdv','Bon état','green')">Bon état</div>
+        <div class="chip" onclick="selChip(this,'k-pdv','Mauvais état','red')">Mauvais état</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">TPE</div>
+      <div class="chip-row" id="k-tpe-chips">
+        <div class="chip" onclick="selChip(this,'k-tpe','Bon état','green')">Bon état</div>
+        <div class="chip" onclick="selChip(this,'k-tpe','Mauvais état','red')">Mauvais état</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Tenue</div>
+      <div class="chip-row" id="k-tenue-chips">
+        <div class="chip" onclick="selChip(this,'k-tenue','Bon état','green')">Bon état</div>
+        <div class="chip" onclick="selChip(this,'k-tenue','Mauvais état','orange')">Mauvais état</div>
+        <div class="chip" onclick="selChip(this,'k-tenue','Pas de tenue','red')">Pas de tenue</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Tableau</div>
+      <div class="chip-row" id="k-tableau-chips">
+        <div class="chip" onclick="selChip(this,'k-tableau','Bon état','green')">Bon état</div>
+        <div class="chip" onclick="selChip(this,'k-tableau','Mauvais état','orange')">Mauvais état</div>
+        <div class="chip" onclick="selChip(this,'k-tableau','Pas de tableau','red')">Pas de tableau</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Disponibilités</div>
+      <div class="toggle-grid">
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-affiche"><span class="toggle-label">Affiche disponible</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-cadenas"><span class="toggle-label">Cadenas disponible</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-epineuse"><span class="toggle-label">Épineuse disponible</span><div class="toggle-switch"></div></div>
+        <div class="toggle-item" onclick="this.classList.toggle('on')" id="t-k-programmes"><span class="toggle-label">Programmes disponibles</span><div class="toggle-switch"></div></div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">Connexion</div>
+      <div class="chip-row" id="k-connexion-chips">
+        <div class="chip" onclick="selChip(this,'k-connexion','Bonne','green')">Bonne</div>
+        <div class="chip" onclick="selChip(this,'k-connexion','Faible','orange')">Faible</div>
+        <div class="chip" onclick="selChip(this,'k-connexion','Absente','red')">Absente</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">SIM MTN</div>
+      <div class="chip-row" id="k-mtn-chips">
+        <div class="chip" onclick="selChip(this,'k-mtn','Ok','green')">Ok</div>
+        <div class="chip" onclick="selChip(this,'k-mtn','Pas de SIM','red')">Pas de SIM</div>
+        <div class="chip" onclick="selChip(this,'k-mtn','Problème affichage','orange')">Pb affichage</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:14px;">SIM Airtel</div>
+      <div class="chip-row" id="k-airtel-chips">
+        <div class="chip" onclick="selChip(this,'k-airtel','Ok','green')">Ok</div>
+        <div class="chip" onclick="selChip(this,'k-airtel','Pas de SIM','red')">Pas de SIM</div>
+        <div class="chip" onclick="selChip(this,'k-airtel','Problème affichage','orange')">Pb affichage</div>
+      </div>
+    </div>
+
+    <!-- ACTIVITE KIOSK -->
+    <div class="form-section">
+      <div class="form-section-title">📊 Activité</div>
+      <div class="sub-label">Niveau d'activité</div>
+      <div class="chip-row" id="k-activite-chips">
+        <div class="chip" onclick="selChip(this,'k-activite','Bonne','green')">Bonne</div>
+        <div class="chip" onclick="selChip(this,'k-activite','Moyenne','amber')">Moyenne</div>
+        <div class="chip" onclick="selChip(this,'k-activite','Faible','red')">Faible</div>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label>Ventes moyennes</label>
+        <input type="text" id="k-ventes" placeholder="Montant ou observation…">
+      </div>
+    </div>
+
+    <!-- ACTIONS KIOSK -->
+    <div class="form-section">
+      <div class="form-section-title">✅ Tâches et actions menées</div>
+      <div class="toggle-grid" id="k-actions-list"></div>
+    </div>
+
+    <!-- A CORRIGER KIOSK -->
+    <div class="form-section">
+      <div class="form-section-title">📌 Aspects à corriger</div>
+      <div class="toggle-grid" id="k-acorriger-list"></div>
+    </div>
+
+    <!-- OBSERVATION KIOSK -->
+    <div class="form-section">
+      <div class="form-section-title">📝 Observation</div>
+      <div class="field"><textarea id="k-obs" placeholder="Remarques libres…"></textarea></div>
+    </div>
+
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-main" onclick="validateKiosk()">✓ Valider ce kiosque</button>
+  </div>
+</div>
+
+<!-- ===== RAPPORT ===== -->
+<div class="screen" id="screen-rapport">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack('screen-rapport')">‹</button>
+    <div>
+      <div class="topbar-title">Rapport journalier</div>
+      <div class="topbar-sub" id="rapport-day-label">—</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="export-row">
+      <button class="btn-main secondary" onclick="copyRapport()">📋 Copier</button>
+      <button class="btn-main" onclick="exportExcel()">📥 Excel</button>
+    </div>
+    <div class="rapport-text" id="rapport-text">—</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const ROLES = ['CS','CC 1','CC 2','CC 3','CC 4'];
+const STATUTS = ['present','retard','absent','repos','pause','permissionnaire'];
+const STATUT_LABELS = ['Présent','Retard','Absent','Repos','Pause','Permissionnaire'];
+
+const ACTIONS_S = [
+  'Coaching sur la technique d\'approche client',
+  'Contrôle FDC et caisse agent',
+  'Contrôle sur l\'affichage des programmes',
+  'Initiation à la proposition des pronostiques',
+  'Orientation sur les techniques de ventes',
+  'Proposition Betcode'
+];
+const ACORRIGER_S = [
+  'Accompagnement clients',
+  'Diversification de l\'offre de produits',
+  'Orientation des clients sur l\'augmentation de mise',
+  'Plus animer la salle',
+  'Proactivité dans la proposition des produits',
+  'Renforcer la vente consultative',
+  'Suivi clients'
+];
+const ACTIONS_K = [
+  'Coaching sur la technique d\'approche client',
+  'Contrôle FDC et caisse agent',
+  'Contrôle sur l\'affichage des programmes',
+  'Initiation à la proposition des pronostiques',
+  'Orientation sur les techniques de ventes',
+  'Proposition Betcode'
+];
+const ACORRIGER_K = [
+  'Amélioration de la qualité de service',
+  'Augmenter la proposition d\'autres styles de paris',
+  'Ponctualité et présence aux PDV',
+  'Renforcer la vente consultative'
+];
+
+const mkTerminal = () => ({etat:'', clavier:'', moniteur:'', souris:'', uc:''});
+const mkSalle = () => ({
+  agence:'', chef:'', date:new Date().toISOString().slice(0,10),
+  heure_arrivee:'', heure_depart:'',
+  salle_etat:'', peinture:'',
+  terminals:[mkTerminal(),mkTerminal(),mkTerminal()],
+  connexion:{airtel:false,canalbox:false,congotelecom:false,mtn:false},
+  ecrans_ok:0, ecrans_ko:0,
+  rouleaux_salle:'', rouleaux_kiosk:'',
+  personnel:ROLES.map(r=>({role:r,nom:'',statut:''})),
+  activite:'', ventes_sport:0, obj_sport:'', ventes_virt:0, obj_virt:'',
+  agents_top:'', agents_flop:'',
+  caisses_ko:0, caisse_ras:false, groupe:'',
+  actions:[], a_corriger:[], observations:'', done:false
+});
+const mkKiosk = () => ({
+  id:'', heure_arrivee:'', heure_depart:'',
+  presence:false, en_mouvement:false, pdv_ferme:false, controle_caisse:false,
+  pdv:'', tpe:'', tenue:'', tableau:'',
+  affiche:false, cadenas:false, epineuse:false, programmes:false,
+  connexion:'', sim_mtn:'', sim_airtel:'',
+  activite:'', ventes_moyennes:'',
+  actions:[], a_corriger:[], observations:'', done:false
+});
+
+let currentDay = 'Mardi';
+let currentSalleIdx = 0;
+let currentKioskIdx = 0;
+let salles = [mkSalle(),mkSalle(),mkSalle()];
+let kiosques = Array.from({length:7}, mkKiosk);
+
+// chipSelections stores current selection per group
+const chipSel = {};
+
+let screenStack = ['screen-home'];
+function goTo(id){
+  const cur=document.getElementById(screenStack[screenStack.length-1]);
+  cur.classList.add('prev');
+  setTimeout(()=>cur.classList.remove('prev'),350);
+  document.getElementById(id).classList.add('active');
+  screenStack.push(id);
+}
+function goBack(id){
+  document.getElementById(id).classList.remove('active');
+  screenStack.pop();
+  document.getElementById(screenStack[screenStack.length-1]).classList.remove('prev');
+  updateHome();
+}
+function goRapport(){
+  generateRapport();
+  document.getElementById('rapport-day-label').textContent=currentDay;
+  goTo('screen-rapport');
+}
+function setDay(el,day){
+  currentDay=day;
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// CHIP SELECTION
+function selChip(el, group, value, color){
+  const container=el.parentElement;
+  container.querySelectorAll('.chip').forEach(c=>{
+    c.className='chip';
+  });
+  el.classList.add('sel-'+color);
+  chipSel[group]=value;
+}
+function getChipVal(group){ return chipSel[group]||''; }
+function restoreChips(group, value, containerId, colorMap){
+  const container=document.getElementById(containerId);
+  if(!container||!value)return;
+  container.querySelectorAll('.chip').forEach(c=>{
+    c.className='chip';
+    if(c.textContent.trim()===value || c.getAttribute('data-val')===value){
+      const col=colorMap[value]||'amber';
+      c.classList.add('sel-'+col);
+      chipSel[group]=value;
+    }
+  });
+}
+
+// TERMINAL
+let termData = [[mkTerminal()],[mkTerminal()],[mkTerminal()]]; // per salle
+function selTermState(ti, val, color){
+  const card=document.getElementById('term-'+ti);
+  const chips=card.querySelector('.terminal-header .chip-row').querySelectorAll('.chip');
+  chips.forEach(c=>c.className='chip');
+  chips[val==='ON'?0:1].classList.add('sel-'+color);
+  salles[currentSalleIdx].terminals[ti].etat=val;
+}
+function selTermComp(ti, comp, val, color){
+  // find chip in terminal card
+  const card=document.getElementById('term-'+ti);
+  const labels=card.querySelectorAll('.terminal-item');
+  const compMap={clavier:0,moniteur:1,souris:2,uc:3};
+  const item=labels[compMap[comp]];
+  item.querySelectorAll('.chip').forEach(c=>c.className='chip');
+  item.querySelectorAll('.chip')[val==='Bon état'?0:1].classList.add('sel-'+color);
+  salles[currentSalleIdx].terminals[ti][comp]=val;
+}
+
+// TOGGLE
+function togById(id){ const el=document.getElementById(id); if(el) el.classList.toggle('on'); }
+function isOn(id){ return document.getElementById(id)?.classList.contains('on')||false; }
+function setOn(id,val){ const el=document.getElementById(id); if(!el)return; val?el.classList.add('on'):el.classList.remove('on'); }
+
+// TOGGLE ARRAY
+function togArr(el,item,arr){
+  el.classList.toggle('on');
+  const i=arr.indexOf(item);
+  if(i>-1)arr.splice(i,1);else arr.push(item);
+}
+
+function mkToggleList(containerId, items, arr){
+  document.getElementById(containerId).innerHTML=items.map(item=>{
+    const on=arr.includes(item);
+    return `<div class="toggle-item ${on?'on':''}" onclick="togArr(this,'${item.replace(/'/g,"\\'")}',${arr===salles[currentSalleIdx].actions?'salles[currentSalleIdx].actions':arr===salles[currentSalleIdx].a_corriger?'salles[currentSalleIdx].a_corriger':arr===kiosques[currentKioskIdx].actions?'kiosques[currentKioskIdx].actions':'kiosques[currentKioskIdx].a_corriger'})"><span class="toggle-label">${item}</span><div class="toggle-switch"></div></div>`;
+  }).join('');
+}
+function mkToggleListK(containerId, items, arr){
+  document.getElementById(containerId).innerHTML=items.map(item=>{
+    const on=arr.includes(item);
+    return `<div class="toggle-item ${on?'on':''}" onclick="togArrK(this,'${item.replace(/'/g,"\\'")}',kiosques[currentKioskIdx].${arr===kiosques[currentKioskIdx].actions?'actions':'a_corriger'})"><span class="toggle-label">${item}</span><div class="toggle-switch"></div></div>`;
+  }).join('');
+}
+function togArrK(el,item,arr){
+  el.classList.toggle('on');
+  const i=arr.indexOf(item);
+  if(i>-1)arr.splice(i,1);else arr.push(item);
+}
+
+// HOME
+function updateHome(){
+  document.getElementById('home-date').textContent=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+  const sd=salles.filter(s=>s.done).length;
+  const kd=kiosques.filter(k=>k.done).length;
+  const tot=sd+kd;
+  document.getElementById('stat-salles').textContent=sd+'/3';
+  document.getElementById('stat-kiosques').textContent=kd+'/7';
+  document.getElementById('stat-total').textContent=tot+'/10';
+  const pct=Math.round(tot/10*100);
+  document.getElementById('progress-pct').textContent=pct+'%';
+  document.getElementById('progress-fill').style.width=pct+'%';
+  document.getElementById('salle-list').innerHTML=salles.map((s,i)=>`
+    <div class="visit-item ${s.done?'done':''}" onclick="openSalle(${i})">
+      <div class="visit-num">${s.done?'✓':(i+1)}</div>
+      <div class="visit-info">
+        <div class="visit-name">${s.agence||'Salle '+(i+1)+' — Non renseignée'}</div>
+        <div class="visit-meta">${s.done?'Visite complétée':(s.agence?s.chef||'—':'Appuyer pour renseigner')}</div>
+      </div>
+      <div class="visit-arrow">${s.done?'✓':'›'}</div>
+    </div>`).join('');
+  document.getElementById('kiosk-list').innerHTML=kiosques.map((k,i)=>`
+    <div class="visit-item ${k.done?'done':''}" onclick="openKiosk(${i})">
+      <div class="visit-num">${k.done?'✓':(i+1)}</div>
+      <div class="visit-info">
+        <div class="visit-name">Kiosque ${i+1}${k.id?' — '+k.id:''}</div>
+        <div class="visit-meta">${k.done?'Visite complétée':'Appuyer pour renseigner'}</div>
+      </div>
+      <div class="visit-arrow">${k.done?'✓':'›'}</div>
+    </div>`).join('');
+}
+
+// OPEN SALLE
+function openSalle(i){
+  currentSalleIdx=i;
+  const s=salles[i];
+  document.getElementById('salle-screen-title').textContent=s.agence||'Salle '+(i+1);
+  document.getElementById('salle-screen-num').textContent=(i+1)+'/3';
+  document.getElementById('s-agence').value=s.agence;
+  document.getElementById('s-chef').value=s.chef;
+  document.getElementById('s-date').value=s.date;
+  document.getElementById('s-arrivee').value=s.heure_arrivee;
+  document.getElementById('s-depart').value=s.heure_depart;
+
+  // Reset chip selections for this salle
+  const colorMaps={
+    'salle-etat':{'Propre':'green','Peu propre':'orange','Mauvais état':'red'},
+    'peinture':{'En état':'green','Peu dégradée':'orange','Dégradée':'red'},
+    'rouleaux-salle':{'Zéro':'red','Bas':'orange','Moyen':'amber','Suffisant':'green'},
+    'rouleaux-kiosk':{'Zéro':'red','Bas':'orange','Moyen':'amber','Suffisant':'green'},
+    'activite':{'Bon flux':'green','Moyen':'amber','Faible':'red'},
+    'groupe':{'Fonctionnel':'green','Dysfonctionnel':'red'}
+  };
+  Object.keys(colorMaps).forEach(grp=>{
+    const val=s[grp.replace('-','_')]||s[grp]||'';
+    const cid=grp+'-chips';
+    if(document.getElementById(cid)) restoreChipsDirect(grp,val,cid,colorMaps[grp]);
+  });
+  // Rouleaux
+  restoreChipsDirect('rouleaux-salle',s.rouleaux_salle,'rouleaux-salle-chips',colorMaps['rouleaux-salle']);
+  restoreChipsDirect('rouleaux-kiosk',s.rouleaux_kiosk,'rouleaux-kiosk-chips',colorMaps['rouleaux-kiosk']);
+  restoreChipsDirect('activite',s.activite,'activite-chips',colorMaps['activite']);
+  restoreChipsDirect('salle-etat',s.salle_etat,'salle-etat-chips',colorMaps['salle-etat']);
+  restoreChipsDirect('peinture',s.peinture,'peinture-chips',colorMaps['peinture']);
+  restoreChipsDirect('groupe',s.groupe,'groupe-chips',colorMaps['groupe']);
+
+  // Terminals
+  s.terminals.forEach((t,ti)=>{
+    const card=document.getElementById('term-'+ti);
+    if(!card)return;
+    const hchips=card.querySelector('.terminal-header .chip-row').querySelectorAll('.chip');
+    hchips.forEach(c=>c.className='chip');
+    if(t.etat==='ON') hchips[0].classList.add('sel-green');
+    if(t.etat==='OFF') hchips[1].classList.add('sel-red');
+    const items=card.querySelectorAll('.terminal-item');
+    ['clavier','moniteur','souris','uc'].forEach((comp,ci)=>{
+      items[ci].querySelectorAll('.chip').forEach(c=>c.className='chip');
+      if(t[comp]==='Bon état') items[ci].querySelectorAll('.chip')[0].classList.add('sel-green');
+      if(t[comp]==='Mauvais état') items[ci].querySelectorAll('.chip')[1].classList.add('sel-red');
+    });
+  });
+
+  // Connexion toggles
+  setOn('t-airtel',s.connexion.airtel);
+  setOn('t-canalbox',s.connexion.canalbox);
+  setOn('t-congotelecom',s.connexion.congotelecom);
+  setOn('t-mtn',s.connexion.mtn);
+
+  // Ecrans
+  document.getElementById('s-ecrans-ok').value=s.ecrans_ok;
+  document.getElementById('s-ecrans-ko').value=s.ecrans_ko;
+
+  // Personnel
+  const pl=document.getElementById('personnel-list');
+  pl.innerHTML=ROLES.map((role,ri)=>{
+    const p=s.personnel[ri];
+    return `<div class="personnel-item">
+      <div class="personnel-header">
+        <span class="personnel-role">${role}</span>
+        <input class="personnel-name-input" placeholder="Nom" id="p-nom-${ri}" value="${p.nom}">
+      </div>
+      <div class="status-row">
+        ${STATUTS.map((st,si)=>`<div class="status-chip ${p.statut===st?st:''}" onclick="setPS(${ri},'${st}',this)">${STATUT_LABELS[si]}</div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Activite sliders
+  document.getElementById('s-sport').value=s.ventes_sport;
+  document.getElementById('pct-sport-val').textContent=s.ventes_sport+'%';
+  document.getElementById('s-virt').value=s.ventes_virt;
+  document.getElementById('pct-virt-val').textContent=s.ventes_virt+'%';
+  document.getElementById('s-obj-sport').value=s.obj_sport;
+  document.getElementById('s-obj-virt').value=s.obj_virt;
+  document.getElementById('s-agents-top').value=s.agents_top;
+  document.getElementById('s-agents-flop').value=s.agents_flop;
+
+  // Problemes
+  document.getElementById('s-caisses-ko').value=s.caisses_ko;
+  setOn('t-caisse-ras',s.caisse_ras);
+
+  // Actions / Corriger
+  mkToggleListS('actions-list',ACTIONS_S,s.actions);
+  mkToggleListS('acorriger-list',ACORRIGER_S,s.a_corriger);
+
+  document.getElementById('s-obs').value=s.observations;
+  document.getElementById('salle-scroll').scrollTop=0;
+  goTo('screen-salle');
+}
+
+function mkToggleListS(containerId,items,arr){
+  document.getElementById(containerId).innerHTML=items.map(item=>{
+    const on=arr.includes(item);
+    return `<div class="toggle-item ${on?'on':''}" onclick="togArrS(this,'${item.replace(/'/g,"\\'")}')"><span class="toggle-label">${item}</span><div class="toggle-switch"></div></div>`;
+  }).join('');
+}
+function togArrS(el,item){
+  el.classList.toggle('on');
+  const arr=el.closest('#actions-list')?salles[currentSalleIdx].actions:salles[currentSalleIdx].a_corriger;
+  const i=arr.indexOf(item);
+  if(i>-1)arr.splice(i,1);else arr.push(item);
+}
+
+function restoreChipsDirect(group,value,containerId,colorMap){
+  chipSel[group]=value;
+  const container=document.getElementById(containerId);
+  if(!container||!value)return;
+  container.querySelectorAll('.chip').forEach(c=>{
+    c.className='chip';
+    if(c.textContent.trim()===value){
+      c.classList.add('sel-'+(colorMap[value]||'amber'));
+    }
+  });
+}
+
+function setPS(ri,st,el){
+  el.parentElement.querySelectorAll('.status-chip').forEach(c=>c.className='status-chip');
+  el.classList.add(st);
+  salles[currentSalleIdx].personnel[ri].statut=st;
+}
+
+function saveSalleData(){
+  const s=salles[currentSalleIdx];
+  s.agence=document.getElementById('s-agence').value;
+  s.chef=document.getElementById('s-chef').value;
+  s.date=document.getElementById('s-date').value;
+  s.heure_arrivee=document.getElementById('s-arrivee').value;
+  s.heure_depart=document.getElementById('s-depart').value;
+  s.salle_etat=getChipVal('salle-etat');
+  s.peinture=getChipVal('peinture');
+  s.connexion.airtel=isOn('t-airtel');
+  s.connexion.canalbox=isOn('t-canalbox');
+  s.connexion.congotelecom=isOn('t-congotelecom');
+  s.connexion.mtn=isOn('t-mtn');
+  s.ecrans_ok=parseInt(document.getElementById('s-ecrans-ok').value)||0;
+  s.ecrans_ko=parseInt(document.getElementById('s-ecrans-ko').value)||0;
+  s.rouleaux_salle=getChipVal('rouleaux-salle');
+  s.rouleaux_kiosk=getChipVal('rouleaux-kiosk');
+  ROLES.forEach((_,ri)=>{ const el=document.getElementById('p-nom-'+ri); if(el) s.personnel[ri].nom=el.value; });
+  s.activite=getChipVal('activite');
+  s.ventes_sport=parseInt(document.getElementById('s-sport').value)||0;
+  s.ventes_virt=parseInt(document.getElementById('s-virt').value)||0;
+  s.obj_sport=document.getElementById('s-obj-sport').value;
+  s.obj_virt=document.getElementById('s-obj-virt').value;
+  s.agents_top=document.getElementById('s-agents-top').value;
+  s.agents_flop=document.getElementById('s-agents-flop').value;
+  s.caisses_ko=parseInt(document.getElementById('s-caisses-ko').value)||0;
+  s.caisse_ras=isOn('t-caisse-ras');
+  s.groupe=getChipVal('groupe');
+  s.observations=document.getElementById('s-obs').value;
+}
+
+function validateSalle(){
+  saveSalleData();
+  salles[currentSalleIdx].done=true;
+  toast('✓ Salle validée !');
+  setTimeout(()=>goBack('screen-salle'),600);
+}
+
+// OPEN KIOSK
+function openKiosk(i){
+  currentKioskIdx=i;
+  const k=kiosques[i];
+  document.getElementById('kiosk-screen-title').textContent='Kiosque '+(i+1)+(k.id?' — '+k.id:'');
+  document.getElementById('kiosk-screen-num').textContent=(i+1)+'/7';
+  document.getElementById('k-id').value=k.id;
+  document.getElementById('k-arrivee').value=k.heure_arrivee;
+  document.getElementById('k-depart').value=k.heure_depart;
+
+  setOn('t-k-presence',k.presence);
+  setOn('t-k-mouvement',k.en_mouvement);
+  setOn('t-k-pdv-ferme',k.pdv_ferme);
+  setOn('t-k-caisse',k.controle_caisse);
+  setOn('t-k-affiche',k.affiche);
+  setOn('t-k-cadenas',k.cadenas);
+  setOn('t-k-epineuse',k.epineuse);
+  setOn('t-k-programmes',k.programmes);
+
+  const kColorMaps={
+    'k-pdv':{'Bon état':'green','Mauvais état':'red'},
+    'k-tpe':{'Bon état':'green','Mauvais état':'red'},
+    'k-tenue':{'Bon état':'green','Mauvais état':'orange','Pas de tenue':'red'},
+    'k-tableau':{'Bon état':'green','Mauvais état':'orange','Pas de tableau':'red'},
+    'k-connexion':{'Bonne':'green','Faible':'orange','Absente':'red'},
+    'k-mtn':{'Ok':'green','Pas de SIM':'red','Problème affichage':'orange'},
+    'k-airtel':{'Ok':'green','Pas de SIM':'red','Problème affichage':'orange'},
+    'k-activite':{'Bonne':'green','Moyenne':'amber','Faible':'red'}
+  };
+  const kVals={'k-pdv':k.pdv,'k-tpe':k.tpe,'k-tenue':k.tenue,'k-tableau':k.tableau,'k-connexion':k.connexion,'k-mtn':k.sim_mtn,'k-airtel':k.sim_airtel,'k-activite':k.activite};
+  Object.keys(kVals).forEach(grp=>{
+    restoreChipsDirect(grp,kVals[grp],grp+'-chips',kColorMaps[grp]);
+  });
+
+  document.getElementById('k-ventes').value=k.ventes_moyennes;
+  mkToggleListKForm('k-actions-list',ACTIONS_K,k.actions,'actions');
+  mkToggleListKForm('k-acorriger-list',ACORRIGER_K,k.a_corriger,'a_corriger');
+  document.getElementById('k-obs').value=k.observations||'';
+  goTo('screen-kiosk');
+}
+
+function mkToggleListKForm(containerId,items,arr,prop){
+  document.getElementById(containerId).innerHTML=items.map(item=>{
+    const on=arr.includes(item);
+    return `<div class="toggle-item ${on?'on':''}" onclick="togArrKF(this,'${item.replace(/'/g,"\\'")}','${prop}')"><span class="toggle-label">${item}</span><div class="toggle-switch"></div></div>`;
+  }).join('');
+}
+function togArrKF(el,item,prop){
+  el.classList.toggle('on');
+  const arr=kiosques[currentKioskIdx][prop];
+  const i=arr.indexOf(item);
+  if(i>-1)arr.splice(i,1);else arr.push(item);
+}
+
+function saveKioskData(){
+  const k=kiosques[currentKioskIdx];
+  k.id=document.getElementById('k-id').value;
+  k.heure_arrivee=document.getElementById('k-arrivee').value;
+  k.heure_depart=document.getElementById('k-depart').value;
+  k.presence=isOn('t-k-presence');
+  k.en_mouvement=isOn('t-k-mouvement');
+  k.pdv_ferme=isOn('t-k-pdv-ferme');
+  k.controle_caisse=isOn('t-k-caisse');
+  k.affiche=isOn('t-k-affiche');
+  k.cadenas=isOn('t-k-cadenas');
+  k.epineuse=isOn('t-k-epineuse');
+  k.programmes=isOn('t-k-programmes');
+  k.pdv=getChipVal('k-pdv');
+  k.tpe=getChipVal('k-tpe');
+  k.tenue=getChipVal('k-tenue');
+  k.tableau=getChipVal('k-tableau');
+  k.connexion=getChipVal('k-connexion');
+  k.sim_mtn=getChipVal('k-mtn');
+  k.sim_airtel=getChipVal('k-airtel');
+  k.activite=getChipVal('k-activite');
+  k.ventes_moyennes=document.getElementById('k-ventes').value;
+  k.observations=document.getElementById('k-obs').value;
+}
+
+function validateKiosk(){
+  saveKioskData();
+  kiosques[currentKioskIdx].done=true;
+  toast('✓ Kiosque validé !');
+  setTimeout(()=>goBack('screen-kiosk'),600);
+}
+
+// RAPPORT
+function generateRapport(){
+  saveSalleData();
+  saveKioskData();
+  const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  let r=`RAPPORT RONDE TERRAIN — CONGO BET\nZone : Pointe-Noire 1\nJour : ${currentDay} | ${date}\n${'═'.repeat(52)}\n\n`;
+  r+=`SALLES VISITÉES (${salles.filter(s=>s.done).length}/3)\n${'─'.repeat(52)}\n\n`;
+
+  salles.forEach((s,i)=>{
+    r+=`▶ SALLE ${i+1} — ${s.agence||'—'}\n`;
+    r+=`  Chef/Adj   : ${s.chef||'—'}\n`;
+    r+=`  Date       : ${s.date||'—'}\n`;
+    r+=`  Arrivée    : ${s.heure_arrivee||'—'}  |  Départ : ${s.heure_depart||'—'}\n\n`;
+    r+=`  ÉTAT DE L'AGENCE\n`;
+    r+=`  Salle      : ${s.salle_etat||'—'}\n`;
+    r+=`  Peinture   : ${s.peinture||'—'}\n`;
+    r+=`\n  Terminaux :\n`;
+    s.terminals.forEach((t,ti)=>{
+      r+=`    Terminal ${ti+1} : ${t.etat||'—'} | Clavier: ${t.clavier||'—'} | Moniteur: ${t.moniteur||'—'} | Souris: ${t.souris||'—'} | UC: ${t.uc||'—'}\n`;
+    });
+    const cnx=[];
+    if(s.connexion.airtel) cnx.push('Airtel');
+    if(s.connexion.canalbox) cnx.push('Canal Box');
+    if(s.connexion.congotelecom) cnx.push('Congo Télécom');
+    if(s.connexion.mtn) cnx.push('MTN');
+    r+=`\n  Connexion  : ${cnx.length?cnx.join(', '):'Aucune'}\n`;
+    r+=`  Écrans     : ${s.ecrans_ok}/8 fonctionnels, ${s.ecrans_ko}/8 dysfonctionnels\n`;
+    r+=`  Rouleaux   : Salle → ${s.rouleaux_salle||'—'} | Kiosques → ${s.rouleaux_kiosk||'—'}\n\n`;
+    r+=`  PERSONNEL\n`;
+    s.personnel.forEach(p=>{ r+=`  ${p.role.padEnd(5)} : ${p.nom||'—'} — ${p.statut||'—'}\n`; });
+    r+=`\n  ACTIVITÉ COMMERCIALE\n`;
+    r+=`  Flux       : ${s.activite||'—'}\n`;
+    r+=`  Sport      : ${s.ventes_sport}%${s.obj_sport?' (Obj: '+s.obj_sport+')':''}\n`;
+    r+=`  Virtuel    : ${s.ventes_virt}%${s.obj_virt?' (Obj: '+s.obj_virt+')':''}\n`;
+    if(s.agents_top) r+=`  Agents top : ${s.agents_top}\n`;
+    if(s.agents_flop) r+=`  Agents flop: ${s.agents_flop}\n`;
+    r+=`\n  PROBLÈMES CONSTATÉS\n`;
+    r+=`  Caisses endommagées : ${s.caisses_ko}/4${s.caisse_ras?' — R.A.S':''}\n`;
+    r+=`  Groupe électrogène  : ${s.groupe||'—'}\n`;
+    if(s.actions.length){ r+=`\n  TÂCHES & ACTIONS MENÉES\n`; s.actions.forEach(a=>r+=`  ✓ ${a}\n`); }
+    if(s.a_corriger.length){ r+=`\n  ASPECTS À CORRIGER\n`; s.a_corriger.forEach(a=>r+=`  ! ${a}\n`); }
+    if(s.observations) r+=`\n  OBSERVATIONS\n  ${s.observations}\n`;
+    r+=`\n${'─'.repeat(52)}\n\n`;
+  });
+
+  r+=`\nKIOSQUES VISITÉS (${kiosques.filter(k=>k.done).length}/7)\n${'─'.repeat(52)}\n\n`;
+  kiosques.forEach((k,i)=>{
+    r+=`▶ KIOSQUE ${i+1} — ID : ${k.id||'—'}\n`;
+    r+=`  Arrivée : ${k.heure_arrivee||'—'}  |  Départ : ${k.heure_depart||'—'}\n`;
+    r+=`  Présence agent : ${k.presence?'✓':'✗'}`;
+    if(k.en_mouvement) r+=` | En mouvement`;
+    if(k.pdv_ferme) r+=` | PDV FERMÉ`;
+    r+=`\n`;
+    r+=`  PDV : ${k.pdv||'—'} | TPE : ${k.tpe||'—'}\n`;
+    r+=`  Tenue : ${k.tenue||'—'} | Tableau : ${k.tableau||'—'}\n`;
+    r+=`  Affiche : ${k.affiche?'✓':'✗'} | Cadenas : ${k.cadenas?'✓':'✗'} | Épineuse : ${k.epineuse?'✓':'✗'} | Programmes : ${k.programmes?'✓':'✗'}\n`;
+    r+=`  Connexion : ${k.connexion||'—'} | MTN : ${k.sim_mtn||'—'} | Airtel : ${k.sim_airtel||'—'}\n`;
+    r+=`  Contrôle caisse : ${k.controle_caisse?'✓ Effectué':'—'}\n`;
+    r+=`  Activité : ${k.activite||'—'} | Ventes : ${k.ventes_moyennes||'—'}\n`;
+    if(k.actions.length){ r+=`  Actions : ${k.actions.join(', ')}\n`; }
+    if(k.a_corriger.length){ r+=`  À corriger : ${k.a_corriger.join(', ')}\n`; }
+    if(k.observations) r+=`  Obs : ${k.observations}\n`;
+    r+=`\n`;
+  });
+  r+=`\nRapport généré le ${new Date().toLocaleString('fr-FR')}\n`;
+  document.getElementById('rapport-text').textContent=r;
+}
+
+function copyRapport(){
+  const txt=document.getElementById('rapport-text').textContent;
+  navigator.clipboard.writeText(txt).then(()=>toast('✓ Copié !')).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    toast('✓ Copié !');
+  });
+}
+
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  const rows=[
+    ['RAPPORT RONDE TERRAIN — CONGO BET — ZONE POINTE-NOIRE 1'],
+    ['Jour:',currentDay,'Date:',new Date().toLocaleDateString('fr-FR')],
+    [],
+    ['=== SALLES ==='],
+    ['#','Agence','Chef','Date','Arrivée','Départ','Salle étatl','Peinture',
+     'T1','T2','T3','Airtel','Canal Box','Congo Tel','MTN',
+     'Écrans OK','Écrans KO','Rouleaux Salle','Rouleaux Kiosques',
+     'CS','CC1','CC2','CC3','CC4','Activité','Sport%','Obj Sport','Virtuel%','Obj Virtuel',
+     'Agents top','Agents flop','Caisses KO','Caisse RAS','Groupe élect.',
+     'Actions','À corriger','Observations']
+  ];
+  salles.forEach((s,i)=>{
+    const tStr=t=>`${t.etat||'—'}(Clavier:${t.clavier||'—'}/Moniteur:${t.moniteur||'—'}/Souris:${t.souris||'—'}/UC:${t.uc||'—'})`;
+    const cnx=[s.connexion.airtel?'Airtel':'',s.connexion.canalbox?'Canal Box':'',s.connexion.congotelecom?'Congo Tel':'',s.connexion.mtn?'MTN':''].filter(Boolean).join(', ')||'—';
+    rows.push([
+      i+1,s.agence,s.chef,s.date,s.heure_arrivee,s.heure_depart,
+      s.salle_etat,s.peinture,
+      tStr(s.terminals[0]),tStr(s.terminals[1]),tStr(s.terminals[2]),
+      s.connexion.airtel?'ON':'OFF',s.connexion.canalbox?'ON':'OFF',s.connexion.congotelecom?'ON':'OFF',s.connexion.mtn?'ON':'OFF',
+      s.ecrans_ok,s.ecrans_ko,s.rouleaux_salle,s.rouleaux_kiosk,
+      s.personnel[0].nom+'('+s.personnel[0].statut+')',
+      s.personnel[1].nom+'('+s.personnel[1].statut+')',
+      s.personnel[2].nom+'('+s.personnel[2].statut+')',
+      s.personnel[3].nom+'('+s.personnel[3].statut+')',
+      s.personnel[4].nom+'('+s.personnel[4].statut+')',
+      s.activite,s.ventes_sport,s.obj_sport,s.ventes_virt,s.obj_virt,
+      s.agents_top,s.agents_flop,s.caisses_ko,s.caisse_ras?'RAS':'',s.groupe,
+      s.actions.join(' | '),s.a_corriger.join(' | '),s.observations
+    ]);
+  });
+  rows.push([],['=== KIOSQUES ===']);
+  rows.push(['#','ID','Arrivée','Départ','Présence','Mvt','PDV fermé','PDV','TPE','Tenue','Tableau',
+    'Affiche','Cadenas','Épineuse','Programmes','Connexion','SIM MTN','SIM Airtel',
+    'Caisse ctrl','Activité','Ventes','Actions','À corriger','Observations']);
+  kiosques.forEach((k,i)=>{
+    rows.push([i+1,k.id,k.heure_arrivee,k.heure_depart,
+      k.presence?'Oui':'Non',k.en_mouvement?'Oui':'Non',k.pdv_ferme?'Oui':'Non',
+      k.pdv,k.tpe,k.tenue,k.tableau,
+      k.affiche?'Oui':'Non',k.cadenas?'Oui':'Non',k.epineuse?'Oui':'Non',k.programmes?'Oui':'Non',
+      k.connexion,k.sim_mtn,k.sim_airtel,k.controle_caisse?'Oui':'Non',
+      k.activite,k.ventes_moyennes,k.actions.join(' | '),k.a_corriger.join(' | '),k.observations]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=Array(30).fill({wch:20});
+  XLSX.utils.book_append_sheet(wb,ws,'Ronde');
+  XLSX.writeFile(wb,`CongoB_Ronde_${currentDay}_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+updateHome();
+</script>
+</body>
+</html>
